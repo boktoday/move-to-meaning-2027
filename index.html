@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Move to Meaning — local prototype</title>
+<meta name="description" content="A no-login, on-device prototype of the Move to Meaning career transition assessment. Nothing leaves your browser.">
+<style>
+  :root{
+    --ink:#14211b; --muted:#5b6b63; --line:#d8e0da; --paper:#fbfaf7;
+    --green:#1d7a4d; --green-d:#155c3a; --green-l:#e8f3ec;
+    --amber:#a1660a; --red:#a3321f; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--paper);color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+  header{border-bottom:1px solid var(--line);background:var(--white);
+    position:sticky;top:0;z-index:20}
+  .bar{max-width:860px;margin:0 auto;padding:14px 20px;display:flex;
+    align-items:center;gap:12px;justify-content:space-between}
+  .brand{font-weight:800;letter-spacing:-.01em;font-size:17px}
+  .brand span{color:var(--green)}
+  .badge{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;
+    text-transform:uppercase;background:var(--green-l);color:var(--green-d);
+    padding:7px 10px;border:1px solid #c9e3d4}
+  h1{font-size:clamp(28px,5vw,40px);line-height:1.1;letter-spacing:-.02em;
+    margin:44px 0 12px;font-weight:800}
+  h2{font-size:20px;margin:36px 0 12px;font-weight:750;letter-spacing:-.01em}
+  h3{font-size:16px;margin:0 0 6px;font-weight:700}
+  p{color:var(--muted);margin:0 0 12px}
+  .lead{font-size:18px;color:var(--ink);max-width:62ch}
+  .card{background:var(--white);border:1px solid var(--line);padding:22px;margin:0 0 14px}
+  .btn{display:inline-block;background:var(--green);color:#fff;border:0;
+    padding:13px 22px;font:600 15px/1 inherit;cursor:pointer;letter-spacing:.01em}
+  .btn:hover{background:var(--green-d)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--green-d);border:1px solid var(--green);
+    padding:12px 21px}
+  .btn.ghost:hover{background:var(--green-l)}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid #e0bdb4}
+  .btn.danger:hover{background:#fbeeea}
+  .btn.sm{padding:9px 14px;font-size:13.5px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .q{margin:0 0 24px;padding:0 0 24px;border-bottom:1px solid var(--line)}
+  .q:last-of-type{border-bottom:0}
+  .q .n{font:600 11px/1 ui-monospace,monospace;color:var(--green);letter-spacing:.1em;
+    text-transform:uppercase;margin-bottom:8px;display:block}
+  .q p.t{margin:0 0 12px;color:var(--ink);font-weight:600;font-size:16.5px}
+  .opts{display:grid;gap:8px}
+  .opt{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;
+    border:1px solid var(--line);background:var(--white);cursor:pointer}
+  .opt:hover{border-color:#b9cdc0;background:#f7fbf8}
+  .opt input{margin:3px 0 0;accent-color:var(--green);flex:0 0 auto}
+  .opt.sel{border-color:var(--green);background:var(--green-l)}
+  .opt span{font-size:15px;color:var(--ink)}
+  .progress{height:4px;background:var(--line);margin:0 0 26px}
+  .progress i{display:block;height:100%;background:var(--green);width:0;
+    transition:width .25s ease}
+  .grid{display:grid;gap:14px}
+  @media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--white);border:1px solid var(--line);padding:16px 18px}
+  .stat b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+  .stat small{color:var(--muted);font-size:13px;text-transform:uppercase;
+    letter-spacing:.07em;font-weight:600}
+  .band{display:inline-block;padding:5px 10px;font:700 12px/1.4 inherit;
+    letter-spacing:.08em;text-transform:uppercase;color:#fff}
+  .b-low{background:var(--green)} .b-mod{background:#4a7c2f}
+  .b-high{background:var(--amber)} .b-vhigh{background:var(--red)}
+  .explain{list-style:none;margin:6px 0 0}
+  .explain li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;
+    border-top:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+  .explain li b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .plus{color:var(--red)} .minus{color:var(--green)}
+  .path{border:1px solid var(--line);background:var(--white);padding:18px;margin-bottom:12px}
+  .path.top{border-color:var(--green);box-shadow:inset 4px 0 0 var(--green)}
+  .path .fit{font:600 12px/1 ui-monospace,monospace;color:var(--green);
+    letter-spacing:.08em;text-transform:uppercase}
+  .path ol,.path ul{margin:10px 0 0 20px;color:var(--muted);font-size:14.5px}
+  .path li{margin:0 0 5px}
+  .steps{list-style:none;margin:0;padding:0}
+  .steps li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line);
+    align-items:flex-start}
+  .steps input{accent-color:var(--green);margin-top:4px;flex:0 0 auto;width:18px;height:18px}
+  .steps .tick{color:var(--muted);font-size:14.5px}
+  .steps li.done .tick{color:var(--muted);text-decoration:line-through}
+  .note{background:#fdf6e8;border:1px solid #ecdcc0;padding:14px 16px;font-size:14px;
+    color:#6b5320}
+  .note b{color:#4a3912}
+  .data{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;color:var(--muted);
+    white-space:pre-wrap;background:#f4f6f4;border:1px solid var(--line);padding:12px}
+  footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted)}
+  .hide{display:none!important}
+  a{color:var(--green-d)}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand">Move to <span>Meaning</span></div>
+    <div class="badge" id="mode">Local prototype · no account</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ============ START ============ -->
+  <section id="view-start">
+    <h1>What does AI actually change about your job?</h1>
+    <p class="lead">Twelve questions. A scored answer you can check line by line. Everything runs in this browser:
+      no account, no server, and nothing is uploaded. Close the tab and it is still here, because it never left.</p>
+    <div class="card">
+      <div class="grid two">
+        <div>
+          <h3>What you get</h3>
+          <ul style="margin:8px 0 0 18px;color:var(--muted);font-size:14.5px">
+            <li>A risk score with the working shown</li>
+            <li>Four paths ranked for you, with first steps</li>
+            <li>A 30 / 90 / 180 day sequence</li>
+          </ul>
+        </div>
+        <div>
+          <h3>What it will not do</h3>
+          <ul style="margin:8px 0 0 18px;color:var(--muted);font-size:14.5px">
+            <li>Claim certainty it does not have</li>
+            <li>Ask for your email</li>
+            <li>Send your answers anywhere</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px">
+      <button class="btn" id="btn-start">Start the assessment</button>
+      <button class="btn ghost hide" id="btn-resume">Resume my plan</button>
+    </div>
+    <p id="resume-hint" class="hide" style="margin-top:14px;font-size:14px"></p>
+  </section>
+
+  <!-- ============ QUESTIONNAIRE ============ -->
+  <section id="view-q" class="hide">
+    <div class="progress"><i id="pbar"></i></div>
+    <form id="form" autocomplete="off"></form>
+    <div class="row" style="margin-top:22px">
+      <button class="btn" id="btn-finish">See my plan</button>
+      <button class="btn ghost" id="btn-back">Back</button>
+      <span id="q-hint" style="font-size:14px;color:var(--muted)"></span>
+    </div>
+  </section>
+
+  <!-- ============ PLAN ============ -->
+  <section id="view-plan" class="hide">
+    <div class="row" style="justify-content:space-between;margin-bottom:6px">
+      <h1 style="margin:0 0 4px">Your transition plan</h1>
+    </div>
+    <p id="plan-meta" style="font-size:14px"></p>
+
+    <h2>Where you stand</h2>
+    <div class="grid two">
+      <div class="stat">
+        <small>Risk score</small>
+        <b id="score">—</b>
+        <div style="margin-top:8px"><span class="band" id="band">—</span></div>
+      </div>
+      <div class="stat">
+        <small>Strongest protection</small>
+        <b id="protect" style="font-size:19px;line-height:1.3">—</b>
+        <div style="margin-top:6px;font-size:13.5px;color:var(--muted)" id="protect-note"></div>
+      </div>
+    </div>
+
+    <h2>The working, so you can argue with it</h2>
+    <p style="font-size:14px">Each factor below moves the score. Nothing is hidden and no figure is invented:
+      the weights are the prototype rubric, version stamped in the footer.</p>
+    <ul class="explain" id="explain"></ul>
+
+    <h2>Four paths, ranked for you</h2>
+    <div id="paths"></div>
+
+    <h2>Your next 180 days</h2>
+    <ol class="steps" id="timeline"></ol>
+
+    <div class="note" style="margin-top:26px">
+      <b>What this assessment does not know.</b> It does not know your local job market, your health,
+      your caring responsibilities, your visa status or how your employer actually behaves.
+      It scores what you told it and shows you the arithmetic. Treat it as a structured first look,
+      not a verdict.
+    </div>
+
+    <h2>Your data</h2>
+    <p style="font-size:14.5px">This lives in this browser's IndexedDB. Not on a server, not in an account.
+      Take a copy with you, or delete it.</p>
+    <div class="row" style="margin-bottom:14px">
+      <button class="btn ghost sm" id="btn-export">Export everything (JSON)</button>
+      <button class="btn ghost sm" id="btn-import">Import a copy</button>
+      <button class="btn danger sm" id="btn-delete">Delete everything</button>
+      <input type="file" id="file-import" accept="application/json" class="hide">
+    </div>
+    <div class="data" id="db-state">reading database…</div>
+
+    <div class="row" style="margin-top:26px">
+      <button class="btn ghost" id="btn-retake">Retake the assessment</button>
+    </div>
+  </section>
+
+  <footer>
+    <div id="foot">Local prototype · rubric v1-proto · no network calls after load</div>
+  </footer>
+</main>
+
+<script type="module">
+import Dexie from 'https://cdn.jsdelivr.net/npm/dexie@4.0.11/dist/modern/dexie.mjs';
+
+/* ---------------------------------------------------------------- storage */
+const db = new Dexie('mtm');
+db.version(1).stores({
+  profile:      '++id, updatedAt',
+  questionnaire:'++id, completedAt',
+  plans:        '++id, createdAt, engine',
+  progress:     '++id, planId, stepId, doneAt',
+  settings:     'key'
+});
+
+const ENGINE = 'rubric-v1-proto';
+
+/* short, human labels so the results screen never shows a bare answer out of context */
+const SHORT = {
+  routine:'Repeatable work', digital:'Screen-based work',
+  judgement:'Judgement, relationships or hands-on skill',
+  licence:'Licence or trade qualification', ai_use:'AI already introduced at work',
+  headcount:'Recent headcount direction', support:'Employer retraining offer',
+  preference:'Where you want to work', transferable:'Skills that carry across',
+  time:'Hours a week for retraining', money:'Ability to fund training',
+  urgency:'Time before you need income'
+};
+
+/* ------------------------------------------------------------ questions */
+/* Weights are the prototype rubric. Positive = exposure, negative = protection. */
+const QUESTIONS = [
+  { id:'routine', dim:'Task shape', q:'How much of your working day is repeatable, step-by-step work?',
+    opts:[['Almost none',0],['Some of it',8],['Most of it',16],['Nearly all of it',24]] },
+  { id:'digital', dim:'Task shape', q:'Is your work mostly done on a screen with text, numbers or forms?',
+    opts:[['No, it is physical',0],['A little',7],['A fair amount',13],['Almost entirely',20]] },
+  { id:'judgement', dim:'Protection', q:'How much of your value is judgement, relationships or hands-on skill?',
+    opts:[['Nearly all of it',-18],['A good part of it',-6],['Not much, the rules do the work',0]] },
+  { id:'licence', dim:'Protection', q:'Is your work licensed, registered or trade-qualified?',
+    opts:[['Yes, and regulated',-8],['Yes, but AI assists it',-3],['No',0]] },
+  { id:'ai_use', dim:'Employer signal', q:'Has your workplace introduced AI tools in the last year?',
+    opts:[['No',0],['They are discussing it',6],['Piloting in some teams',12],['Rolled out widely',18]] },
+  { id:'headcount', dim:'Employer signal', q:'In the last 12 months, your employer has mostly…',
+    opts:[['Been hiring',0],['Stayed the same',5],['Frozen headcount',12],['Cut roles or moved work offshore',18]] },
+  { id:'support', dim:'Protection', q:'Does your employer offer retraining or redeployment?',
+    opts:[['Yes, in writing',-8],['They say they do',-3],["Don't know",0],['No',3]] },
+  { id:'preference', dim:'Direction', q:'Where do you want to be working?',
+    opts:[['With people, face to face','people'],['With my hands and tools','things'],
+          ['With ideas and language','ideas'],['With systems and data','data']] },
+  { id:'transferable', dim:'Direction', q:'How much of your current skill would carry into a different field?',
+    opts:[['Most of it',2],['Some of it',1],['Very little',0]] },
+  { id:'time', dim:'Capacity', q:'How many hours a week can you realistically put into retraining?',
+    opts:[['Under 2',0],['3 to 7',1],['8 or more',2]] },
+  { id:'money', dim:'Capacity', q:'Can you fund training out of your own pocket?',
+    opts:[['No',0],['A little',1],['Yes',2]] },
+  { id:'urgency', dim:'Capacity', q:'How soon do you need to replace your current income?',
+    opts:[['Right now',0],['Within a year',1],['One to two years',2],['No pressure yet',3]] }
+];
+
+/* ---------------------------------------------------------------- paths */
+const PATHS = [
+  { key:'creator', name:'Creator and communicator',
+    blurb:'Writing, teaching, design, content and media for an audience that pays.',
+    likes:'ideas', entry:'$0 to $400', toIncome:'3 to 9 months',
+    steps:['Publish one piece a week for eight weeks in public',
+           'Get three paid pieces at a low rate to prove demand',
+           'Raise the rate before you quit anything'] },
+  { key:'community', name:'Community and care work',
+    blurb:'Support work, aged care, disability, youth and education support: growing demand, real hours.',
+    likes:'people', entry:'$300 to $2,000 (checks and short courses)', toIncome:'1 to 4 months',
+    steps:['Check the screening requirements in your state before anything else',
+           'Book one information session with a provider that is hiring now',
+           'Do a paid trial shift before signing up for a qualification'] },
+  { key:'ai-orchestrator', name:'AI orchestrator',
+    blurb:'Directing AI tools to do work properly, and checking the output. Growing, uneven, easy to overclaim.',
+    likes:'data', entry:'$0 to $200', toIncome:'2 to 6 months',
+    steps:['Pick one workflow you already know and rebuild it with an AI tool',
+           'Document the before and after in numbers, not adjectives',
+           'Sell the second one before writing a pitch for the tenth'] },
+  { key:'trades', name:'Skilled trades',
+    blurb:'Licensed physical work with a shortage and a defensible moat.',
+    likes:'things', entry:'$500 to $3,000 for pre-apprenticeship', toIncome:'6 to 24 months',
+    steps:['Find the two trades with actual local shortage, not national averages',
+           'Talk to one apprentice and one licensed tradesperson about the real timeline',
+           'Do a short pre-apprenticeship before committing to four years'] }
+];
+
+/* ---------------------------------------------------------------- state */
+let answers = {};
+let currentPlanId = null;
+
+const $ = id => document.getElementById(id);
+const show = id => {
+  ['view-start','view-q','view-plan'].forEach(v => $(v).classList.toggle('hide', v !== id));
+  window.scrollTo({top:0, behaviour:'instant'});
+};
+
+/* ------------------------------------------------------------ questionnaire */
+function renderQuestions(){
+  const form = $('form');
+  form.innerHTML = QUESTIONS.map((q, i) => `
+    <div class="q" data-id="${q.id}">
+      <span class="n">${String(i+1).padStart(2,'0')} · ${q.dim}</span>
+      <p class="t">${q.q}</p>
+      <div class="opts">${q.opts.map(([label, val], j) => `
+        <label class="opt" data-val="${String(val)}">
+          <input type="radio" name="${q.id}" value="${String(val)}" id="${q.id}-${j}">
+          <span>${label}</span>
+        </label>`).join('')}</div>
+    </div>`).join('');
+
+  form.querySelectorAll('.opt').forEach(label => {
+    label.addEventListener('click', () => {
+      const name = label.querySelector('input').name;
+      form.querySelectorAll(`input[name="${name}"]`).forEach(i => i.checked = false);
+      label.querySelector('input').checked = true;
+      form.querySelectorAll(`input[name="${name}"]`).forEach(i =>
+        i.closest('.opt').classList.toggle('sel', i.checked));
+      answers[name] = label.dataset.val;
+      // keep both numeric weights and string categories, typed at scoring time
+      updateProgress();
+    });
+  });
+  updateProgress();
+}
+
+function updateProgress(){
+  const done = Object.keys(answers).length;
+  $('pbar').style.width = (done / QUESTIONS.length * 100) + '%';
+  $('q-hint').textContent = `${done} of ${QUESTIONS.length} answered`;
+  $('btn-finish').disabled = done < QUESTIONS.length;
+}
+
+/* ------------------------------------------------------------- the engine */
+/* Deterministic. Same answers, same plan, every time, on every device. */
+function score(answers){
+  const lines = [];
+  for (const q of QUESTIONS){
+    const raw = answers[q.id];
+    if (raw === undefined) continue;
+    if (q.dim === 'Direction') continue;          // directional, not risk
+    const w = q.opts.find(o => String(o[1]) === String(raw));
+    if (!w) continue;
+    let weight = w[1];
+    if (q.id === 'transferable' || q.id === 'time' || q.id === 'money' || q.id === 'urgency'){
+      // capacity answers reduce, rather than raise, exposure modestly
+      weight = -weight * 2;
+    }
+    lines.push({ id: q.id, short: SHORT[q.id], question: q.q, answer: w[0], weight });
+  }
+  const raw = lines.reduce((s, l) => s + l.weight, 0);
+  const value = Math.max(0, Math.min(100, Math.round(raw * 1.05)));
+  return { value, raw, lines };
+}
+
+function bandOf(v){
+  if (v < 25) return { label:'Low', cls:'b-low', note:'Mostly protected by task shape or qualification.' };
+  if (v < 50) return { label:'Moderate', cls:'b-mod', note:'Parts of the role are exposed; the role is not gone.' };
+  if (v < 75) return { label:'High', cls:'b-high', note:'Significant exposure. Task change first, headcount second.' };
+  return { label:'Very high', cls:'b-vhigh', note:'Routine, screen-based and already seeing AI. Act before the announcement.' };
+}
+
+function rankPaths(answers){
+  const pref = answers.preference;
+  const trans = Number(answers.transferable ?? 0);
+  const time = Number(answers.time ?? 0);
+  const money = Number(answers.money ?? 0);
+  const urgency = Number(answers.urgency ?? 0);
+  const digital = Number(answers.digital ?? 0);
+  const judgement = Number(answers.judgement ?? 0);
+  const licence = Number(answers.licence ?? 0);
+  const aiuse = Number(answers.ai_use ?? 0);
+  return PATHS.map(p => {
+    let fit = 30;
+    const why = [];
+    if (pref === p.likes){ fit += 28; why.push('you chose this kind of work'); }
+    if (p.key === 'ai-orchestrator'){
+      if (digital >= 13){ fit += 14; why.push('your work is already screen-based'); }
+      if (aiuse >= 12){ fit += 10; why.push('your workplace already runs AI tools'); }
+    }
+    if (p.key === 'trades'){
+      if (digital === 0){ fit += 16; why.push('your work is already physical'); }
+      if (licence <= -3){ fit += 10; why.push('you already hold a qualification'); }
+      if (urgency >= 2){ fit += 6; why.push('you have time for a long ramp'); }
+    }
+    if (p.key === 'community'){
+      if (judgement <= -6){ fit += 12; why.push('your value is judgement and relationships'); }
+      if (licence <= -3){ fit += 6; why.push('you already hold a qualification'); }
+      if (urgency <= 1){ fit += 5; why.push('it is the fastest route to income'); }
+    }
+    if (p.key === 'creator'){
+      if (digital >= 7){ fit += 8; why.push('you already work in text or numbers'); }
+      if (trans >= 1){ fit += 6; why.push('your skills carry across'); }
+    }
+    fit += trans * 2 + time * 2 + money * 2 + urgency * 2;
+    if (urgency === 0 && (p.key === 'trades' || p.key === 'creator')){
+      fit -= 20; why.push('but the ramp is too long for your timeline');
+    }
+    return { ...p, fit: Math.max(5, Math.min(98, Math.round(fit))), why: why.join('; ') };
+  }).sort((a, b) => b.fit - a.fit);
+}
+
+function timeline(scoreVal, answers){
+  const urgent = Number(answers.urgency ?? 0) <= 1;
+  const risky = scoreVal >= 50;
+  const t = [];
+  t.push({ id:'t30-1', when:'Days 1 to 30',
+    text: risky ? 'Find out what your employer has actually said in writing about AI, restructuring or headcount. Ask directly and note the answer.'
+                : 'Write down which parts of your week are repeatable. That list is your exposure, and it is shorter than you fear.' });
+  t.push({ id:'t30-2', when:'Days 1 to 30',
+    text: 'Pick the top-ranked path below and spend four hours on its first step. Four hours, not four months.' });
+  t.push({ id:'t90-1', when:'Days 31 to 90',
+    text: urgent ? 'Get one paid piece of work in the new direction, however small. Income proof beats a certificate.'
+                 : 'Complete one short course or credential that a real employer in that path has asked for by name.' });
+  t.push({ id:'t90-2', when:'Days 31 to 90',
+    text: 'Tell five people who already work in that field what you are doing. Ask each for one specific correction.' });
+  t.push({ id:'t180-1', when:'Days 91 to 180',
+    text: risky ? 'Have a second income stream or a written offer before any restructure conversation lands.'
+               : 'Move from doing the work to being paid for it at your current rate, or decide honestly that this path is wrong.' });
+  t.push({ id:'t180-2', when:'Days 91 to 180',
+    text: 'Re-take this assessment with what you now know. If the score has not moved, the plan was wrong, not you.' });
+  return t;
+}
+
+function buildPlan(answers){
+  const s = score(answers);
+  const paths = rankPaths(answers);
+  const band = bandOf(s.value);
+  const t = timeline(s.value, answers);
+  const strong = s.lines.filter(l => l.weight < 0).sort((a, b) => a.weight - b.weight)[0];
+  return {
+    engine: ENGINE,
+    createdAt: new Date().toISOString(),
+    score: s.value, raw: s.raw, band, lines: s.lines, paths, timeline: t,
+    protection: strong ? `${strong.short}: ${strong.answer}` : 'None identified from these answers',
+    protectionNote: strong ? strong.question : 'Every factor you reported adds exposure.',
+    answers: { ...answers }
+  };
+}
+
+/* ---------------------------------------------------------------- render */
+async function renderPlan(plan, planId){
+  currentPlanId = planId;
+  $('plan-meta').textContent =
+    `Generated ${new Date(plan.createdAt).toLocaleString('en-AU')} · engine ${plan.engine} · no network used`;
+  $('score').textContent = plan.score + ' / 100';
+  const b = $('band'); b.textContent = plan.band.label; b.className = 'band ' + plan.band.cls;
+  $('protect').textContent = plan.protection;
+  $('protect-note').textContent = plan.protectionNote;
+
+  $('explain').innerHTML = plan.lines.map(l => `
+    <li><span><b style="color:var(--ink);font-weight:600">${l.short}</b><br>${l.answer}</span>
+      <b class="${l.weight < 0 ? 'minus' : 'plus'}">${l.weight > 0 ? '+' : ''}${l.weight}</b></li>`).join('')
+    + `<li style="border-top:2px solid #d8e0da"><span>Sum of the factors above</span><b>${plan.raw}</b></li>
+       <li><span>Scaled by 1.05, then clamped to 0 to 100</span><b>${plan.score}</b></li>`;
+
+  $('paths').innerHTML = plan.paths.map((p, i) => `
+    <div class="path ${i === 0 ? 'top' : ''}">
+      <div class="row" style="justify-content:space-between;align-items:baseline">
+        <h3>${i + 1}. ${p.name}</h3><span class="fit">fit ${p.fit}</span>
+      </div>
+      <p style="margin:4px 0 0;font-size:14.5px">${p.blurb}</p>
+      ${p.why ? `<p style="margin:8px 0 0;font-size:13.5px;color:var(--green-d)"><b>Why it ranks here:</b> ${p.why}.</p>` : ''}
+      <p style="margin:10px 0 0;font-size:13.5px"><b style="color:var(--ink)">Entry cost</b> ${p.entry} ·
+        <b style="color:var(--ink)">To first income</b> ${p.toIncome}</p>
+      <ol>${p.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    </div>`).join('');
+
+  $('timeline').innerHTML = plan.timeline.map(t => `
+    <li><input type="checkbox" data-step="${t.id}" id="step-${t.id}">
+      <label for="step-${t.id}" class="tick"><b style="color:var(--ink)">${t.when}.</b> ${t.text}</label></li>`).join('');
+
+  $('timeline').querySelectorAll('input[type=checkbox]').forEach(cb => {
+    cb.addEventListener('change', async () => {
+      cb.closest('li').classList.toggle('done', cb.checked);
+      if (cb.checked) await db.progress.add({ planId, stepId: cb.dataset.step, doneAt: Date.now() });
+      refreshDbState();
+    });
+  });
+  await hydrateProgress(planId);
+  show('view-plan');
+  refreshDbState();
+}
+
+/* restore ticked steps from IndexedDB so progress survives a reload */
+async function hydrateProgress(planId){
+  const rows = await db.progress.where('planId').equals(planId).toArray();
+  const done = new Set(rows.map(r => r.stepId));
+  $('timeline').querySelectorAll('input[type=checkbox]').forEach(cb => {
+    const on = done.has(cb.dataset.step);
+    cb.checked = on;
+    cb.closest('li').classList.toggle('done', on);
+  });
+}
+
+async function refreshDbState(){
+  const counts = {};
+  for (const t of ['profile','questionnaire','plans','progress','settings']){
+    counts[t] = await db.table(t).count();
+  }
+  const plan = currentPlanId ? await db.plans.get(currentPlanId) : null;
+  $('db-state').textContent =
+    'IndexedDB "mtm"\n' +
+    Object.entries(counts).map(([k, v]) => `  ${k.padEnd(14)} ${v} record${v === 1 ? '' : 's'}`).join('\n') +
+    (plan ? `\n  current plan   #${currentPlanId} · ${plan.engine}` : '');
+}
+
+/* ---------------------------------------------------------------- actions */
+async function generateAndSave(){
+  const plan = buildPlan(answers);
+  const profileId = await db.profile.add({ createdAt: Date.now(), updatedAt: Date.now() });
+  await db.questionnaire.add({ completedAt: Date.now(), answers: { ...answers } });
+  const planId = await db.plans.add({ ...plan, profileId });
+  const saved = await db.plans.get(planId);
+  renderPlan(saved, planId);
+}
+
+$('btn-start').addEventListener('click', () => { answers = {}; renderQuestions(); show('view-q'); });
+$('btn-back').addEventListener('click', () => show('view-start'));
+$('btn-finish').addEventListener('click', async () => {
+  $('btn-finish').disabled = true;
+  $('btn-finish').textContent = 'Building…';
+  await generateAndSave();
+  $('btn-finish').textContent = 'See my plan';
+});
+$('btn-retake').addEventListener('click', () => { answers = {}; renderQuestions(); show('view-q'); });
+
+$('btn-export').addEventListener('click', async () => {
+  const dump = { schema: 1, exportedAt: new Date().toISOString(),
+    profile: await db.profile.toArray(), questionnaire: await db.questionnaire.toArray(),
+    plans: await db.plans.toArray(), progress: await db.progress.toArray(), settings: await db.settings.toArray() };
+  const blob = new Blob([JSON.stringify(dump, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `move-to-meaning-export-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+});
+
+$('btn-import').addEventListener('click', () => $('file-import').click());
+$('file-import').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const dump = JSON.parse(await f.text());
+  await db.transaction('rw', db.profile, db.questionnaire, db.plans, db.progress, db.settings, async () => {
+    await Promise.all([db.profile.clear(), db.questionnaire.clear(), db.plans.clear(),
+                       db.progress.clear(), db.settings.clear()]);
+    if (dump.profile) await db.profile.bulkAdd(dump.profile);
+    if (dump.questionnaire) await db.questionnaire.bulkAdd(dump.questionnaire);
+    if (dump.plans) await db.plans.bulkAdd(dump.plans);
+    if (dump.progress) await db.progress.bulkAdd(dump.progress);
+    if (dump.settings) await db.settings.bulkAdd(dump.settings);
+  });
+  await resume();
+});
+
+$('btn-delete').addEventListener('click', async () => {
+  const n = await db.plans.count();
+  if (!confirm(`Delete the local database "mtm" and everything in it?\n\nThis removes ${n} plan(s), your answers and your progress from this browser. It cannot be undone.`)) return;
+  await db.delete();
+  location.reload();
+});
+
+$('btn-resume').addEventListener('click', resume);
+
+async function resume(){
+  const last = await db.plans.orderBy('createdAt').last();
+  if (!last){ location.reload(); return; }
+  answers = last.answers || {};
+  renderPlan(last, last.id);
+}
+
+/* ---------------------------------------------------------------- boot */
+(async function boot(){
+  const last = await db.plans.orderBy('createdAt').last();
+  if (last){
+    $('btn-resume').classList.remove('hide');
+    $('resume-hint').classList.remove('hide');
+    $('resume-hint').textContent =
+      `There is a plan saved in this browser from ${new Date(last.createdAt).toLocaleDateString('en-AU')}. Nothing was sent anywhere to find it.`;
+  }
+  $('mode').textContent = 'Local prototype · no account';
+})();
+</script>
+</body>
+</html>
